@@ -72,7 +72,13 @@ main{max-width:720px;margin:0 auto;padding:14px}
 .qbox{margin-top:16px;background:linear-gradient(180deg,#16243d,#101b31);border:1px solid var(--line);
   border-radius:16px;padding:16px}
 .qbox .lab{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--mut);font-weight:700}
-.qbox .q{font-size:20px;font-weight:800;line-height:1.5;margin-top:8px;direction:rtl;text-align:right}
+.qbox .q{font-size:19px;font-weight:700;line-height:1.6;margin-top:8px;direction:rtl;text-align:right;color:#d7e3f8}
+.qbox .topic{font-size:26px;font-weight:800;line-height:1.25;margin-top:6px;letter-spacing:.2px}
+.qbox.blind{background:linear-gradient(180deg,#15294b,#0f1c33);border-color:#2a4470}
+.qbox.mini .topic{font-size:18px}
+.qbox.mini .q{font-size:15px;margin-top:4px}
+.oraltag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;
+  color:#9dc2ff;background:rgba(47,129,247,.16);border:1px solid rgba(47,129,247,.4);border-radius:999px;padding:4px 9px}
 .answer{margin-top:14px;border-top:1px dashed var(--line);padding-top:14px}
 .answer .lab{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--mut);font-weight:700}
 .answer .big{font-size:18px;font-weight:800;margin-top:6px;line-height:1.4}
@@ -110,6 +116,18 @@ const el = (h) => { const d = document.createElement('div'); d.innerHTML = h.tri
 const esc = (s) => String(s).replace(/&(?![a-z]+;|#\d+;)/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const rich = (s) => String(s).replace(/&(?![a-z]+;|#\d+;)/g,'&amp;').replace(/&lt;b&gt;/g,'<b>').replace(/&lt;\/b&gt;/g,'</b>');
 
+const ORAL = [
+  'اتكلم عن {d}: العضو المصاب، الصبغة، والـ micro comment.',
+  'الشريحة بتاعة {d}: قولي العضو والصبغة والكومنت.',
+  '{d}: العضو إيه؟ الصبغة إيه؟ والـ micro comment إيه؟',
+  'لو الدكتور سألك عن {d}: اشرح العضو، الصبغة، ووصف الأنسجة.',
+  'قولي كل حاجة عن {d}: العضو، الصبغة، والـ micro comment.',
+  'الشريحة دي {d}. هتقول عنها إيه في الشفوي؟ العضو والصبغة والكومنت.',
+  '{d} — العضو، الصبغة، والـ micro comment. اتفضل.'
+];
+function oralQ(s, tmpl){
+  return tmpl.replace('{d}', '<span dir="ltr" style="font-weight:800;color:#fff">' + rich(s.d) + '</span>');
+}
 function pool(){
   if (st.scope === 'all') return S.slice();
   return S.filter(s => s.sec === st.scope);
@@ -120,15 +138,7 @@ function draw(keepOut){
   if (st.queue.length > 1 && st.queue[0] === keepOut) st.queue.push(st.queue.shift());
   const n = st.queue.shift();
   st.cur = byN[n]; st.revealed = false; st.q = null;
-  if (st.mode === 'oral'){
-    const types = [
-      {k:'d', lab:'Disease', q:'المرض اللي في الشريحة دي إيه؟'},
-      {k:'o', lab:'Organ', q:'العضو المصاب في الشريحة دي إيه؟'},
-      {k:'s', lab:'Stain', q:'الصبغة اللي اتعملت بيها الشريحة إيه؟'},
-      {k:'m', lab:'Micro comment', q:'الـ micro comment (وصف الأنسجة) إيه؟'}
-    ];
-    st.q = types[Math.floor(Math.random()*types.length)];
-  }
+  if (st.mode === 'oral') st.q = ORAL[Math.floor(Math.random()*ORAL.length)];
 }
 function answerHTML(s, key){
   if (key === 'o') return '<div class="big">' + rich(s.o) + '</div>';
@@ -180,28 +190,25 @@ function render(){
   } else {
     const scopes = [{id:'all', t:'All slides', c:S.length}].concat(SEC.filter(s => s.count>0).map(s => ({id:s.id, t:s.title.replace(/&amp;/g,'&'), c:s.count})));
     h += '<div class="scopes">' + scopes.map(s => '<button class="scope ' + (st.scope===s.id?'on':'') + '" data-scope="' + s.id + '">' + s.t + ' · ' + s.c + '</button>').join('') + '</div>';
-    h += '<div class="counter"><span>Slide ' + st.cur.n + ' of ' + S.length + '</span><span>' + (st.mode === 'oral' ? 'Oral' : 'Test yourself') + '</span></div>';
-    h += cardHTML(st.cur, {hideName: st.mode === 'oral' ? true : !st.revealed});
-
+    h += '<div class="counter"><span>' + (st.mode === 'oral' ? 'Topic ' + st.cur.n : 'Slide ' + st.cur.n + ' of ' + S.length) + '</span><span>' + (st.mode === 'oral' ? 'Oral' : 'Test yourself') + '</span></div>';
     if (st.mode === 'oral'){
-      h += '<div class="qbox"><div class="lab">Question</div><div class="q">' + st.q.q + '</div>';
       if (st.revealed){
-        h += '<div class="answer"><div class="lab">Answer · ' + st.q.lab + '</div>' + answerHTML(st.cur, st.q.k) + '</div>';
-        if (st.q.k !== 'd' || true){
-          h += '<div class="answer"><div class="lab">Full card</div>' +
-               '<div class="big">' + rich(st.cur.d) + '</div>' +
-               '<div class="chips" style="margin-top:8px"><div class="chip"><b>Organ</b>' + rich(st.cur.o) + '</div><div class="chip"><b>Stain</b>' + rich(st.cur.s) + '</div></div>' +
-               '<div class="micro" style="margin-top:12px">' + st.cur.m.map(p => '<p>' + rich(p) + '</p>').join('') + '</div></div>';
-        }
+        h += '<div class="qbox mini"><span class="oraltag">You were asked</span><div class="topic">' + rich(st.cur.d) + '</div><div class="q">' + oralQ(st.cur, st.q) + '</div></div>';
+        h += cardHTML(st.cur);
+      } else {
+        h += '<div class="qbox blind"><span class="oraltag">Oral · no slide</span><div class="topic">' + rich(st.cur.d) + '</div><div class="q">' + oralQ(st.cur, st.q) + '</div></div>';
       }
-      h += '</div>';
+    } else {
+      h += cardHTML(st.cur, {hideName: !st.revealed});
     }
 
     h += '<div class="btns">' + (st.revealed
       ? '<button class="btn" data-next="1">Next</button>'
       : '<button class="btn" data-show="1">Show answer</button><button class="btn ghost" data-next="1">Skip</button>') + '</div>';
     h += '<div class="hint">' + (st.mode === 'oral'
-      ? 'Answer out loud first, then tap Show answer. Each slide asks one random thing: the disease, the organ, the stain or the micro comment.'
+      ? (st.revealed
+          ? 'Check yourself against the card, then tap Next for another topic. No repeats until every topic has been drawn.'
+          : 'No photo here, like the real exam: you get the topic, you answer out loud, then tap Show answer to see the slide and check the organ, the stain and the micro comment.')
       : 'Look at the photo, say the disease and the comment, then reveal. No repeats until every slide has been drawn.') + '</div>';
   }
   app.innerHTML = h;
