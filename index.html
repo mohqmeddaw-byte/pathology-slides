@@ -226,8 +226,16 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   else { st.view = 'sections'; }
   render(); window.scrollTo(0,0);
 });
-draw();
-render();
+// deep links: #test, #oral, #study ; add &a=1 to open with the answer shown
+(function(){
+  const h = (location.hash || '').replace('#','');
+  if (!h) { draw(); render(); return; }
+  const parts = h.split('&');
+  const mode = parts[0];
+  if (mode === 'test' || mode === 'oral'){ st.mode = mode; draw(); if (parts.includes('a=1')) st.revealed = true; }
+  else { draw(); }
+  render();
+})();
 </script>
 </body>
 </html>
