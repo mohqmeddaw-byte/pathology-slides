@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060b16">
+<title>Pathology slides · Practical Pathology 2027</title>
+<style>
+:root{
+  --bg:#060b16; --bg2:#0a1224; --panel:#101b31; --panel2:#16243d;
+  --line:#22314f; --txt:#e9eefb; --mut:#8ea3c6; --blue:#2f81f7; --blue2:#1b6ef3; --amber:#ffd166;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+body{min-height:100vh;padding-bottom:24px;
+  background:radial-gradient(120% 60% at 50% -10%, #12224a 0%, #060b16 55%) no-repeat, var(--bg)}
+.top{position:sticky;top:0;z-index:20;background:rgba(6,11,22,.92);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);padding:12px 14px 10px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;letter-spacing:.2px}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--blue);box-shadow:0 0 12px var(--blue)}
+.brand em{font-style:normal;color:var(--mut);font-weight:600;font-size:13px}
+.sub{color:var(--mut);font-size:12px;margin-top:3px}
+.tabs{display:flex;gap:6px;margin-top:11px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tab{flex:1;appearance:none;border:0;background:transparent;color:var(--mut);font:inherit;font-size:13px;
+  font-weight:700;padding:9px 6px;border-radius:9px;cursor:pointer}
+.tab.on{background:linear-gradient(180deg,#2f81f7,#1b6ef3);color:#fff;box-shadow:0 4px 14px rgba(47,129,247,.35)}
+main{max-width:720px;margin:0 auto;padding:14px}
+.row{display:flex;align-items:center;gap:10px}
+.sec{display:flex;align-items:center;gap:12px;width:100%;text-align:left;appearance:none;cursor:pointer;
+  background:linear-gradient(180deg,var(--panel),#0d1729);border:1px solid var(--line);border-radius:16px;
+  padding:14px;margin-bottom:10px;color:var(--txt);font:inherit}
+.sec:active{transform:scale(.995)}
+.sec .badge{flex:0 0 auto;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+  background:rgba(47,129,247,.16);color:#8fc0ff;font-weight:800;font-size:15px;border:1px solid rgba(47,129,247,.35)}
+.sec .t{flex:1;min-width:0}
+.sec .t b{display:block;font-size:15px;line-height:1.25}
+.sec .t span{display:block;color:var(--mut);font-size:12.5px;margin-top:3px}
+.sec .cnt{flex:0 0 auto;color:var(--mut);font-size:12.5px;font-weight:700}
+.sec.off{opacity:.5}
+.slideRow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;appearance:none;cursor:pointer;
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:8px;
+  color:var(--txt);font:inherit}
+.slideRow .n{flex:0 0 auto;min-width:32px;height:32px;border-radius:9px;display:grid;place-items:center;
+  background:rgba(47,129,247,.14);color:#8fc0ff;font-weight:800;font-size:13px;border:1px solid rgba(47,129,247,.3)}
+.slideRow .t{flex:1;min-width:0}
+.slideRow .t b{display:block;font-size:14.5px;line-height:1.3;font-weight:700}
+.slideRow .t span{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.back{appearance:none;background:transparent;border:0;color:var(--blue);font:inherit;font-weight:700;
+  font-size:14px;padding:6px 0 12px;cursor:pointer}
+.hd{font-size:13px;color:var(--mut);font-weight:700;letter-spacing:.4px;text-transform:uppercase;margin:2px 0 10px}
+.stage{background:#070d1a;border:1px solid var(--line);border-radius:18px;padding:8px;display:grid;place-items:center;
+  min-height:180px;cursor:zoom-in}
+.stage img{max-width:100%;max-height:46vh;border-radius:12px;display:block}
+.name{font-size:22px;font-weight:800;line-height:1.2;margin:16px 0 4px;letter-spacing:.2px}
+.name.small{font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:13px;color:#cfe0ff}
+.chip b{color:var(--mut);font-weight:700;font-size:11px;letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:2px}
+.micro{margin-top:14px;background:linear-gradient(180deg,var(--panel2),#0e1a2e);border:1px solid var(--line);
+  border-radius:16px;padding:14px 15px}
+.micro h3{margin:0 0 8px;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--mut)}
+.micro p{margin:0 0 9px;font-size:15px;line-height:1.5;padding-left:14px;text-indent:-14px}
+.micro p:last-child{margin-bottom:0}
+.micro b{color:#ff8b8b}
+.btns{display:flex;gap:10px;margin-top:16px}
+.btn{flex:1;appearance:none;border:0;border-radius:14px;padding:15px 12px;font:inherit;font-weight:800;font-size:15px;
+  cursor:pointer;color:#fff;background:linear-gradient(180deg,#2f81f7,#1b6ef3);box-shadow:0 8px 20px rgba(27,110,243,.3)}
+.btn.ghost{background:var(--panel);border:1px solid var(--line);color:#cfe0ff;box-shadow:none}
+.btn:active{transform:translateY(1px)}
+.qbox{margin-top:16px;background:linear-gradient(180deg,#16243d,#101b31);border:1px solid var(--line);
+  border-radius:16px;padding:16px}
+.qbox .lab{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--mut);font-weight:700}
+.qbox .q{font-size:20px;font-weight:800;line-height:1.5;margin-top:8px;direction:rtl;text-align:right}
+.answer{margin-top:14px;border-top:1px dashed var(--line);padding-top:14px}
+.answer .lab{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--mut);font-weight:700}
+.answer .big{font-size:18px;font-weight:800;margin-top:6px;line-height:1.4}
+.answer .big.ar{direction:rtl;text-align:right}
+.counter{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:12.5px;font-weight:700;margin-bottom:10px}
+.scopes{display:flex;gap:7px;overflow-x:auto;padding-bottom:10px;margin-bottom:4px;scrollbar-width:none}
+.scopes::-webkit-scrollbar{display:none}
+.scope{flex:0 0 auto;appearance:none;background:var(--panel);border:1px solid var(--line);color:var(--mut);
+  font:inherit;font-size:12.5px;font-weight:700;padding:8px 12px;border-radius:999px;cursor:pointer}
+.scope.on{background:rgba(47,129,247,.18);border-color:rgba(47,129,247,.55);color:#bcd7ff}
+.hint{color:var(--mut);font-size:12.5px;line-height:1.5;margin-top:14px}
+.zoom{position:fixed;inset:0;background:rgba(3,6,12,.96);z-index:50;display:grid;place-items:center;padding:10px;cursor:zoom-out}
+.zoom img{max-width:100%;max-height:100%;object-fit:contain}
+.empty{padding:18px;border:1px dashed var(--line);border-radius:16px;color:var(--mut);font-size:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot"></span> Pathology slides <em>· 2027</em></div>
+  <div class="sub">Dr. Amr Osama · slide name, organ, stain, micro comment</div>
+  <nav class="tabs">
+    <button class="tab on" data-mode="study">Study</button>
+    <button class="tab" data-mode="test">Test yourself</button>
+    <button class="tab" data-mode="oral">Oral</button>
+  </nav>
+</header>
+<main id="app"></main>
+<script>
+const DATA = {"slides": [{"n": 1, "d": "anthrax", "o": "blood smear", "s": "polychrome methylene blue stain", "m": ["• large <b>bacilli with </b> <b>square ends</b> with <b>pink capsule</b> are seen in <b>short </b> <b>chains</b>"], "sec": "bact"}, {"n": 2, "d": "Closteridial enteritis", "o": "mucosal smear", "s": "Gram stain", "m": ["• high numbers of <b>large Gram-positive </b> <b>rods</b> in ingesta.", "• The presence of white blood cells, red blood cells, and sloughed mucosal epithelium indicates <b>inflammation with </b> <b>mucosal necrosis and hemorrhage</b> ."], "sec": "bact"}, {"n": 3, "d": "Closteridial enteritis", "o": "small intestine", "s": "H&amp;E", "m": ["• <b>Fibrinonecrotic exudate</b> replaced the mucosal epithelium"], "sec": "bact"}, {"n": 4, "d": "Clostridium perfringens Type C Enterotoxemia", "o": "Small intestine, horse", "s": "H&amp;E", "m": ["• <b>Necrotic mucosa</b> covered by a <b>pseudomembrane (PM)</b> with <b>thrombosis</b> in lamina propria vessels (arrows)."], "sec": "bact"}, {"n": 5, "d": "Clostridium perfringens Type C Enterotoxemia", "o": "Small intestine, horse", "s": "indirect immunoperoxidase staining", "m": ["• C. perfringens in a segment of necrotic small intestine with <b>numerous positive </b> <b>rods</b> in the superficial mucosa"], "sec": "bact"}, {"n": 6, "d": "Listeriosis", "o": "Brainstem", "s": "H&amp;E", "m": ["• <b>Necrosis</b> of the parenchyma with <b>microabscesses</b> composed of neutrophils and macrophages."], "sec": "bact"}, {"n": 7, "d": "Listeriosis", "o": "Goat brainstem", "s": "H&amp;E", "m": ["• <b>Necrosis</b> of the parenchyma with <b>microabscesses</b> composed of neutrophils and macrophages"], "sec": "bact"}, {"n": 8, "d": "campylobacteriosis", "o": "bovine uterus", "s": "H&amp;E", "m": ["• <b>Chronic mucopur- ulant papillary cystic </b> <b>endometritis</b> .", "• The uterine lumen contains mucopurulent exudate (1).", "• Cystic uterine glands with mucopurulent exudate (2)."], "sec": "bact"}, {"n": 9, "d": "mycoplasmosis", "o": "lung", "s": "H&amp;E", "m": ["• <b>cuffing pneumonia</b> characterized by <b>peribronchial and peribronchiolar </b> <b>accumulation of lymphocytes and plasma </b> <b>cells</b> with marked narrowing of lumen."], "sec": "bact"}, {"n": 10, "d": "Shipping fever (Mannheima hemolytica)", "o": "Lung, Calf", "s": "H&amp;E", "m": ["• <b>Fibrinous Bronchopneumonia</b> , large aggregates of <b>condensed fibrin</b> (asterisks) surrounded and infiltrated by phagocytic cells."], "sec": "bact"}, {"n": 11, "d": "Hemorrhagic septicemia (P.multocida serotypes B&amp;D)", "o": "Lung, Calf", "s": "H&amp;E", "m": ["• <b>Fibrinous Bronchopneumonia</b> , large aggregates of <b>condensed fibrin</b> (asterisks) surrounded and infiltrated by phagocytic cells."], "sec": "bact"}, {"n": 12, "d": "Pasteurellosis (P.multocida serotype A)", "o": "cattle lung", "s": "H&amp;E", "m": ["• <b>lung abscesses</b> characterized by <b>eosinophilic structureless masses</b> enclosed by leukocytic cells and FCT (arrows)"], "sec": "bact"}, {"n": 13, "d": "leptospirosis", "o": "Kidney, cow", "s": "H&amp;E", "m": ["1. <b>expanded capillary</b> of the stroma filled with blood;", "2. <b>haemorrhage</b> in the stroma;", "3. <b>granular degeneration</b> of epithelial tubules;", "4. <b>hydropic degeneration</b> of epithelial tubules."], "sec": "bact"}, {"n": 14, "d": "leptospirosis", "o": "liver, dog", "s": "H&amp;E", "m": ["• The liver shows <b>dissociation of </b> <b>hepatocytes and hepatic plates</b> (degeneration with loss of intercellular junction systems).", "• Many hepatocytes have <b>hypereosinophilic cytoplasm</b> and a <b>karyorrhectic nucleus</b> (individual hepatocyte necrosis).", "• However, several hepatocytes are <b>binucleated</b> or show <b>mitotic figures</b> (hepatic proliferation).", "• The sinusoids wall is not visible (endothelial cells lysis)."], "sec": "bact"}, {"n": 15, "d": "leptospirosis", "o": "kidney", "s": "Levaditi's silver stain", "m": ["• <b>Leptospirae</b> are seen as <b>black fine </b> <b>threads</b> in the lumina of the renal tubules (arrows)"], "sec": "bact"}, {"n": 16, "d": "paratyphoid", "o": "liver, calf", "s": "H&amp;E", "m": ["• Areas of <b>lytic necrosis</b> are infiltrated by moderate numbers of neutrophils and histiocytes ( <b>paratyphoid nodules</b> )."], "sec": "bact"}, {"n": 17, "d": "paratyphoid", "o": "liver, calf", "s": "H&amp;E", "m": ["• Within areas of <b>coagulative necrosis</b> , inflamed vessels are occluded by <b>large </b> <b>fibrin thrombi</b>"], "sec": "bact"}, {"n": 18, "d": "salmonellosis", "o": "bovine, small intestine", "s": "H&amp;E", "m": ["• <b>Fibrinocellular exudate</b> (arrows) on the surface of <b>short and blunt villi</b> ."], "sec": "bact"}, {"n": 19, "d": "colibacillosis", "o": "bovine, small intestine", "s": "H&amp;E", "m": ["• <b>necrosis and loss of villi</b> (1),", "• (2) <b>leukocytic cells infiltration and </b> <b>congestion</b> (arrows) in lamina propria"], "sec": "bact"}, {"n": 20, "d": "Glanders", "o": "lung", "s": "H&amp;E", "m": ["• showing <b>suppurative bronchopneumonia</b> (arrows) with <b>mucopurulent exudate</b> in the alveoli (arrowheads)."], "sec": "bact"}, {"n": 21, "d": "necrobacillosis (Fusobacterium necrophorum)", "o": "liver", "s": "H&amp;E", "m": ["• large area of <b>hepatic coagulative </b> <b>necrosis</b> suroounded", "◦ by zone of <b>Basophilic bacterial </b> <b>colonies</b> (arrow)."], "sec": "bact"}, {"n": 22, "d": "Actinobacillosis", "o": "tongue", "s": "H&amp;E", "m": ["• Tongue showing <b>granulomata</b> consists of large eosinophilic rosette shaped bacterial colonies of <b>gram negative </b> <b>bacilli</b> in the center surrounded by <b>palisade eosinophilic club shaped </b> <b>structure (Indian club)</b> appearing as rosette,", "• followed by layer of neutrophils surrounded by epithelioid cells and finally fibrous connective tissue."], "sec": "bact"}, {"n": 23, "d": "Actinomycosis", "o": "bone", "s": "H&amp;E", "m": ["• Bone showing small eosinophilic rosette shaped bacterial colonies of <b>gram </b> <b>positive filamentous bacteria</b> surrounded by homogeneous matrix called", "• <b>Splendore- Hoeppli material</b> and finally surrounded with neutrophils."], "sec": "bact"}, {"n": 24, "d": "pseudotuberculosis", "o": "lung", "s": "H &amp; E", "m": ["• Focal replacement of the pulmonary tissue with caseated material surrounded with macrophages and neutrophils (1).", "• Focal aggregations of neutrophils and macrophages in the alveoli (2)."], "sec": "bact"}, {"n": 25, "d": "Tuberculosis", "o": "lung", "s": "H&amp;E", "m": ["• lung showing focal replacement of the pulmonary tissue with <b>tubercle nodule</b> consists of central <b>basophilic area of </b> <b>calcification</b> ,", "• <b>eosinophilic area of caseation</b> infiltrated with", "◦ numerous macrophages,", "◦ lymphocytes,", "◦ <b>giant cells of Langhan's type</b> ,", "◦ fibroblasts."], "sec": "bact"}, {"n": 26, "d": "Tuberculosis", "o": "bronchial lymph node", "s": "H&amp;E", "m": ["• focal replacement of the lymphoid tissue with <b>tubercle nodule</b> consists of central <b>basophilic area of calcification</b> ,", "• <b>eosinophilic area of caseation</b> infiltrated with", "◦ numerous macrophages,", "◦ lymphocytes,", "◦ fibroblasts."], "sec": "bact"}, {"n": 27, "d": "Tuberculosis", "o": "Cattle liver", "s": "H&amp;E", "m": ["• liver showing large old <b>tubercle nodule</b> consisted of an <b>eosinophilic area of </b> <b>caseation</b> with <b>basophilic area of </b> <b>calcified center</b> ."], "sec": "bact"}, {"n": 28, "d": "Tuberculosis (Pearl disease)", "o": "bovine, peritoneum", "s": "H&amp;E", "m": ["• peritoneum showing <b>multiple tubercle </b> <b>nodules</b> with localized areas of caseation."], "sec": "bact"}, {"n": 29, "d": "paratuberculosis (John's disease)", "o": "bovine, intestine", "s": "H&amp;E", "m": ["• <b>diffuse thickening</b> of intestinal mucosa due to infiltration of <b>numerous </b> <b>epithelioid cells</b> between crypts"], "sec": "bact"}, {"n": 30, "d": "paratuberculosis (John's disease)", "o": "bovine, intestine", "s": "H&amp;E", "m": ["• <b>diffuse thickening</b> of intestinal mucosa due to infiltration of <b>numerous </b> <b>epithelioid cells</b> between crypts"], "sec": "bact"}, {"n": 31, "d": "Dermatophytosis.", "o": "Skin.", "s": "H&amp;E.", "m": ["• Numerous <b>arthrospores</b> surrounding the hair shaft (ectothrix) and <b>hyphae</b> within the medulla."], "sec": "myc"}, {"n": 32, "d": "Aspergillosis (brooder pneumonia).", "o": "Lung of poultry.", "s": "PAS.", "m": ["• lung showing replacement of the pulmonary tissue by <b>granuloma with </b> <b>central necrosis</b> ."], "sec": "myc"}, {"n": 33, "d": "Aspergillosis (Aspergillus pneumonia).", "o": "Lung of cat.", "s": "PAS.", "m": ["• <b>Fungal hyphae</b> -stained <b>pink to purple</b> ."], "sec": "myc"}, {"n": 34, "d": "Aspergillosis.", "o": "lung of cat.", "s": "GMS", "m": ["• <b>Fungal hyphae</b> stained <b>black</b> ."], "sec": "myc"}, {"n": 35, "d": "Coccidioidomycosis.", "o": "lung.", "s": "H&amp;E.", "m": ["• The Coccidioides immitis appeared as a <b>double-walled cyst</b> ."], "sec": "myc"}, {"n": 36, "d": "Aflatoxicosis (Aflatoxin).", "o": "Liver.", "s": "H&amp;E.", "m": ["• Showing <b>hepatic hemorrhage</b> ."], "sec": "myc"}, {"n": 37, "d": "Aflatoxicosis (Aflatoxin).", "o": "Liver.", "s": "H&amp;E.", "m": ["• Showing <b>diffuse hepatic necrosis and </b> <b>fibrosis</b> ."], "sec": "myc"}, {"n": 38, "d": "Ochratoxicosis (Ochratoxin).", "o": "Kidney.", "s": "H&amp;E.", "m": ["• Showing <b>coagulative necrosis of the </b> <b>renal tubules</b> (notice the <b>pyknotic nuclei</b> of the renal tubular epithelium)."], "sec": "myc"}, {"n": 39, "d": "Infectious Laryngotracheitis (ILT)", "o": "Trachea", "s": "H&amp;E", "m": ["• large, multinucleated epithelial cells ( <b>syncytia</b> ) created when the virus fuses adjacent infected cells together contain <b>eosinophilic intranuclear inclusion bodies</b>"], "sec": "poul"}, {"n": 40, "d": "Infectious Laryngotracheitis (ILT)", "o": "Trachea.", "s": "IHC", "m": ["• Positive <b>brown immunolabelling</b> against (gallid alphaherpesvirus 1) (ILT virus) in the Cytoplasm of epithelial cells and some syncytia (black arrow)."], "sec": "poul"}, {"n": 41, "d": "Infectious Bronchitis (IB)", "o": "Trachea", "s": "H &amp; E", "m": ["• Trachea of an infected chick showing <b>necrosis and sloughing of the tracheal </b> <b>epithelium</b> (arrow), edema in subepithelial tissue (star), destruction in the tracheal cartilage (notched arrow) and edema in the serosa (arrow head)."], "sec": "poul"}, {"n": 42, "d": "Infectious Bronchitis (IB)", "o": "Trachea", "s": "H &amp; E", "m": ["• <b>Fibrino-necrotic tracheitis</b> characterized by necrosis of the epithelium with", "• agglutinated blood,", "• presence of fibrin", "• lymphocytic reaction (star)."], "sec": "poul"}, {"n": 43, "d": "Newcastle disease (ND)", "o": "Brain", "s": "H&amp;E", "m": ["• Severe <b>nonsuppurative encephalitis</b> with <b>neuronophagia</b> (inset) and <b>perivascular </b> <b>cuffing</b> ."], "sec": "poul"}, {"n": 44, "d": "Avian Influenza", "o": "Spleen", "s": "H&amp;E", "m": ["• Spleen shows <b>necrosis and depletion of </b> <b>lymphocytes</b> from white pulp"], "sec": "poul"}, {"n": 45, "d": "Fowel Pox", "o": "Skin", "s": "H&amp;E", "m": ["• Keratinocytes are enlarged with <b>vacuolar hydropic degeneration</b> associated with large <b>eosinophilic </b> <b>intracytoplasmic inclusions bodies</b> .", "• In the dermis, there is hyperemia and mild lymphocytic infiltration."], "sec": "poul"}, {"n": 46, "d": "Marek’s Disease", "o": "Sciatic Nerve", "s": "H&amp;E", "m": ["• Diffuse infiltration with <b>pleomorphic T-</b> <b>lymphocyte</b> replacing nerve fibers"], "sec": "poul"}, {"n": 47, "d": "Marek’s Disease", "o": "Proventriculus", "s": "H&amp;E", "m": ["• prominent <b>lymphoid proliferation</b> with degenerative changes in glandular epithelium in MD"], "sec": "poul"}, {"n": 48, "d": "Avian leukosis", "o": "liver", "s": "H&amp;E", "m": ["• Focal infiltration of <b>monomorphic B-</b> <b>lymphocytes</b> in hepatic parenchyma"], "sec": "poul"}, {"n": 49, "d": "Avian Colibacillosis", "o": "Small intestine of pigeon", "s": "H&amp;E", "m": ["• <b>loss of epithelial covering villi</b> , sloughing of villi (arrows)."], "sec": "poul"}, {"n": 50, "d": "Avian Colibacillosis", "o": "liver", "s": "H&amp;E", "m": ["• Leukocytic infiltration (black arrow) and <b>coagulative necrosis of hepatocytes</b>"], "sec": "poul"}, {"n": 51, "d": "Avian Salmonellosis", "o": "Small intestine", "s": "H&amp;E", "m": ["• <b>deep ulceration</b> (arrows) appears in enteric mucosa in pigeons infected with (S. typhimurium)"], "sec": "poul"}, {"n": 52, "d": "Coccidiosis", "o": "cecum", "s": "H&amp;E", "m": ["• Visible <b>gametocytes</b> are seen in cecal epithelium indicated by arrows"], "sec": "poul"}, {"n": 53, "d": "Cryptosporidiosis", "o": "Bursa of Fabricius", "s": "H&amp;E", "m": ["• Developmental stages of <b>Cryptosporidium baileyi</b> adhered to the epithelial surface, <b>epithelial hyperplasia</b> and inflammatory cells infiltrating both submucosa and epithelium"], "sec": "poul"}, {"n": 54, "d": "Fowel Ascariasis", "o": "Small intestine", "s": "H&amp;E", "m": ["• Multiple <b>Ascaridia Columbae</b> in the lumen accompanied with <b>shortening of </b> <b>the intestinal villi</b>"], "sec": "poul"}], "sections": [{"id": "bact", "tag": "2", "title": "Pathology of bacterial diseases", "ar": "البكتيريا", "count": 30}, {"id": "myc", "tag": "1", "title": "Mycotic &amp; mycotoxic diseases", "ar": "الفطريات", "count": 8}, {"id": "poul", "tag": "3", "title": "Poultry diseases", "ar": "الدواجن", "count": 16}, {"id": "x2", "tag": "2", "title": "Section (2)", "ar": "قسم (٢)", "count": 0}]};
+const S = DATA.slides, SEC = DATA.sections;
+const byN = {}; S.forEach(s => byN[s.n] = s);
+const st = {mode:'study', view:'sections', sec:null, cur:null, revealed:false, q:null, scope:'all', queue:[], seen:0, total:0};
+
+const el = (h) => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstElementChild; };
+const esc = (s) => String(s).replace(/&(?![a-z]+;|#\d+;)/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const rich = (s) => String(s).replace(/&(?![a-z]+;|#\d+;)/g,'&amp;').replace(/&lt;b&gt;/g,'<b>').replace(/&lt;\/b&gt;/g,'</b>');
+
+function pool(){
+  if (st.scope === 'all') return S.slice();
+  return S.filter(s => s.sec === st.scope);
+}
+function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function draw(keepOut){
+  if (!st.queue.length) st.queue = shuffle(pool().map(s => s.n));
+  if (st.queue.length > 1 && st.queue[0] === keepOut) st.queue.push(st.queue.shift());
+  const n = st.queue.shift();
+  st.cur = byN[n]; st.revealed = false; st.q = null;
+  if (st.mode === 'oral'){
+    const types = [
+      {k:'d', lab:'Disease', q:'المرض اللي في الشريحة دي إيه؟'},
+      {k:'o', lab:'Organ', q:'العضو المصاب في الشريحة دي إيه؟'},
+      {k:'s', lab:'Stain', q:'الصبغة اللي اتعملت بيها الشريحة إيه؟'},
+      {k:'m', lab:'Micro comment', q:'الـ micro comment (وصف الأنسجة) إيه؟'}
+    ];
+    st.q = types[Math.floor(Math.random()*types.length)];
+  }
+}
+function answerHTML(s, key){
+  if (key === 'o') return '<div class="big">' + rich(s.o) + '</div>';
+  if (key === 's') return '<div class="big">' + rich(s.s) + '</div>';
+  if (key === 'm') return s.m.map(p => '<p>' + rich(p) + '</p>').join('');
+  return '<div class="big">' + rich(s.d) + '</div>';
+}
+function cardHTML(s, opts){
+  const o = opts || {};
+  let h = '<div class="stage" data-zoom="imgs/' + String(s.n).padStart(2,'0') + '.jpg"><img src="imgs/' + String(s.n).padStart(2,'0') + '.jpg" alt=""></div>';
+  if (o.hideName){
+    h += '<div class="chips" style="margin-top:12px"><div class="chip"><b>Slide</b>' + s.n + '</div></div>';
+  } else {
+    h += '<div class="name">' + rich(s.d) + '</div>';
+    h += '<div class="chips"><div class="chip"><b>Organ</b>' + rich(s.o) + '</div><div class="chip"><b>Stain</b>' + rich(s.s) + '</div><div class="chip"><b>Slide</b>' + s.n + '</div></div>';
+    h += '<div class="micro"><h3>Micro comment</h3>' + s.m.map(p => '<p>' + rich(p) + '</p>').join('') + '</div>';
+  }
+  return h;
+}
+
+function render(){
+  const app = document.getElementById('app');
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.mode === st.mode));
+  let h = '';
+
+  if (st.mode === 'study'){
+    if (st.view === 'sections'){
+      h += '<div class="hd">Sections</div>';
+      SEC.forEach(sec => {
+        const on = sec.count > 0;
+        h += '<button class="sec ' + (on?'':'off') + '" data-sec="' + sec.id + '" ' + (on?'':'disabled') + '>' +
+             '<div class="badge">' + sec.tag + '</div><div class="t"><b>' + sec.title + '</b>' +
+             '<span>' + (on ? sec.ar : 'not added yet') + '</span></div>' +
+             '<div class="cnt">' + (on ? sec.count + ' slides' : '—') + '</div></button>';
+      });
+      h += '<div class="hint">Tap a section, then a slide. Every card shows the photo big, then the organ, the stain and the micro comment.</div>';
+    } else if (st.view === 'list'){
+      const sec = SEC.find(s => s.id === st.sec);
+      h += '<button class="back" data-back="1">‹ Sections</button>';
+      h += '<div class="hd">' + sec.title + ' · ' + sec.count + ' slides</div>';
+      S.filter(s => s.sec === st.sec).forEach(s => {
+        h += '<button class="slideRow" data-slide="' + s.n + '"><div class="n">' + s.n + '</div>' +
+             '<div class="t"><b>' + rich(s.d) + '</b><span>' + rich(s.o) + '</span></div></button>';
+      });
+    } else {
+      h += '<button class="back" data-back="2">‹ Back to list</button>';
+      h += cardHTML(st.cur);
+    }
+  } else {
+    const scopes = [{id:'all', t:'All slides', c:S.length}].concat(SEC.filter(s => s.count>0).map(s => ({id:s.id, t:s.title.replace(/&amp;/g,'&'), c:s.count})));
+    h += '<div class="scopes">' + scopes.map(s => '<button class="scope ' + (st.scope===s.id?'on':'') + '" data-scope="' + s.id + '">' + s.t + ' · ' + s.c + '</button>').join('') + '</div>';
+    h += '<div class="counter"><span>Slide ' + st.cur.n + ' of ' + S.length + '</span><span>' + (st.mode === 'oral' ? 'Oral' : 'Test yourself') + '</span></div>';
+    h += cardHTML(st.cur, {hideName: st.mode === 'oral' ? true : !st.revealed});
+
+    if (st.mode === 'oral'){
+      h += '<div class="qbox"><div class="lab">Question</div><div class="q">' + st.q.q + '</div>';
+      if (st.revealed){
+        h += '<div class="answer"><div class="lab">Answer · ' + st.q.lab + '</div>' + answerHTML(st.cur, st.q.k) + '</div>';
+        if (st.q.k !== 'd' || true){
+          h += '<div class="answer"><div class="lab">Full card</div>' +
+               '<div class="big">' + rich(st.cur.d) + '</div>' +
+               '<div class="chips" style="margin-top:8px"><div class="chip"><b>Organ</b>' + rich(st.cur.o) + '</div><div class="chip"><b>Stain</b>' + rich(st.cur.s) + '</div></div>' +
+               '<div class="micro" style="margin-top:12px">' + st.cur.m.map(p => '<p>' + rich(p) + '</p>').join('') + '</div></div>';
+        }
+      }
+      h += '</div>';
+    }
+
+    h += '<div class="btns">' + (st.revealed
+      ? '<button class="btn" data-next="1">Next</button>'
+      : '<button class="btn" data-show="1">Show answer</button><button class="btn ghost" data-next="1">Skip</button>') + '</div>';
+    h += '<div class="hint">' + (st.mode === 'oral'
+      ? 'Answer out loud first, then tap Show answer. Each slide asks one random thing: the disease, the organ, the stain or the micro comment.'
+      : 'Look at the photo, say the disease and the comment, then reveal. No repeats until every slide has been drawn.') + '</div>';
+  }
+  app.innerHTML = h;
+  app.querySelectorAll('[data-zoom]').forEach(d => d.onclick = () => {
+    const z = el('<div class="zoom"><img src="' + d.dataset.zoom + '"></div>');
+    z.onclick = () => z.remove(); document.body.appendChild(z);
+  });
+  app.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => { st.sec = b.dataset.sec; st.view = 'list'; render(); window.scrollTo(0,0); });
+  app.querySelectorAll('[data-back]').forEach(b => b.onclick = () => {
+    if (b.dataset.back === '1'){ st.view = 'sections'; } else { st.view = 'list'; }
+    render(); window.scrollTo(0,0);
+  });
+  app.querySelectorAll('[data-slide]').forEach(b => b.onclick = () => { st.cur = byN[b.dataset.slide]; st.view = 'card'; render(); window.scrollTo(0,0); });
+  app.querySelectorAll('[data-scope]').forEach(b => b.onclick = () => { st.scope = b.dataset.scope; st.queue = []; draw(); render(); });
+  app.querySelectorAll('[data-show]').forEach(b => b.onclick = () => { st.revealed = true; render(); });
+  app.querySelectorAll('[data-next]').forEach(b => b.onclick = () => { const k = st.cur.n; draw(k); render(); window.scrollTo(0,0); });
+}
+
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  st.mode = t.dataset.mode; st.queue = []; st.revealed = false; st.cur = null;
+  if (st.mode !== 'study'){ draw(); }
+  else { st.view = 'sections'; }
+  render(); window.scrollTo(0,0);
+});
+draw();
+render();
+</script>
+<script>setTimeout(()=>{document.querySelector('[data-mode="oral"]').click();setTimeout(()=>document.querySelector('[data-show]').click(),200)},200)</script></body>
+</html>
