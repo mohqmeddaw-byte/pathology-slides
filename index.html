@@ -209,13 +209,13 @@ function render(){
         h += '<div class="qbox blind"><span class="oraltag">Oral · no slide</span><div class="topic">' + rich(st.cur.d) + '</div><div class="q">' + oralQ(st.cur, st.q) + '</div></div>';
       }
     } else {
-      h += isLast ? cardHTML(st.cur, {photoOnly:true, nameShown: st.nameShown}) : cardHTML(st.cur, {hideName: !st.revealed});
+      h += isLast ? (st.revealed ? cardHTML(st.cur) : cardHTML(st.cur, {photoOnly:true})) : cardHTML(st.cur, {hideName: !st.revealed});
     }
 
     h += '<div class="btns">' + (isLast
-      ? (st.nameShown
+      ? (st.revealed
           ? '<button class="btn" data-next="1">التالي</button>'
-          : '<button class="btn" data-name="1">الاسم</button><button class="btn ghost" data-next="1">التالي</button>')
+          : '<button class="btn" data-show="1">التالي</button>')
       : (st.revealed
         ? '<button class="btn" data-next="1">Next</button>'
         : '<button class="btn" data-show="1">Show answer</button><button class="btn ghost" data-next="1">Skip</button>')) + '</div>';
@@ -224,7 +224,7 @@ function render(){
           ? 'Check yourself against the card, then tap Next for another topic. No repeats until every topic has been drawn.'
           : 'No photo here, like the real exam: you get the topic, you answer out loud, then tap Show answer to see the slide and check the organ, the stain and the micro comment.')
       : (isLast
-          ? 'صور بس، من غير أسماء ولا كومنتات. شوف الصورة وقول المرض، واضغط الاسم لو حبيت تتأكد.'
+          ? 'صور بس. شوف الصورة وقول المرض، واضغط التالي يوريك الاسم والكومنت، وبعدها التالي يجيب الصورة اللي بعدها.'
           : 'Look at the photo, say the disease and the comment, then reveal. No repeats until every slide has been drawn.')) + '</div>';
   }
   app.innerHTML = h;
