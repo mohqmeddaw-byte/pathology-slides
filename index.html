@@ -111,7 +111,7 @@ const DATA = {"slides": [{"n": 1, "d": "anthrax", "o": "blood smear", "s": "poly
 const S = DATA.slides, SEC = DATA.sections;
 const byN = {}; S.forEach(s => byN[s.n] = s);
 const LASTEPAGE = Math.max.apply(null, S.map(s => s.pg || 1));
-const LASTPAGES = [LASTEPAGE, LASTEPAGE - 1, LASTEPAGE - 2];
+const LASTPAGES = [LASTEPAGE, LASTEPAGE - 1, LASTEPAGE - 2, LASTEPAGE - 3];
 const LAST = S.filter(s => LASTPAGES.indexOf(s.pg) >= 0);
 const st = {mode:'study', view:'sections', sec:null, cur:null, revealed:false, q:null, scope:'all', queue:[], seen:0, total:0, pos:0, nameShown:false};
 
@@ -197,10 +197,10 @@ function render(){
     }
   } else {
     const scopes = [{id:'all', t:'All slides', c:S.length}].concat(SEC.filter(s => s.count>0).map(s => ({id:s.id, t:s.title.replace(/&amp;/g,'&'), c:s.count})));
-    scopes.push({id:'last', t:'آخر ٣ صفحات', c:LAST.length});
+    scopes.push({id:'last', t:'آخر ٤ صفحات', c:LAST.length});
     h += '<div class="scopes">' + scopes.map(s => '<button class="scope ' + (st.scope===s.id?'on':'') + '" data-scope="' + s.id + '">' + s.t + ' · ' + s.c + '</button>').join('') + '</div>';
     const isLast = st.mode === 'test' && st.scope === 'last';
-    h += '<div class="counter"><span>' + (st.mode === 'oral' ? 'Topic ' + st.cur.n : (isLast ? 'آخر ٣ صفحات · ' + st.pos + ' / ' + st.total : 'Slide ' + st.cur.n + ' of ' + S.length)) + '</span><span>' + (st.mode === 'oral' ? 'Oral' : (isLast ? 'صور بس' : 'Test yourself')) + '</span></div>';
+    h += '<div class="counter"><span>' + (st.mode === 'oral' ? 'Topic ' + st.cur.n : (isLast ? 'آخر ٤ صفحات · ' + st.pos + ' / ' + st.total : 'Slide ' + st.cur.n + ' of ' + S.length)) + '</span><span>' + (st.mode === 'oral' ? 'Oral' : (isLast ? 'صور بس' : 'Test yourself')) + '</span></div>';
     if (st.mode === 'oral'){
       if (st.revealed){
         h += '<div class="qbox mini"><span class="oraltag">You were asked</span><div class="topic">' + rich(st.cur.d) + '</div><div class="q">' + oralQ(st.cur, st.q) + '</div></div>';
